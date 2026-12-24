@@ -1,4 +1,4 @@
-const C='sijillat-v5';
+const C='sijillat-v6';
 const LOCAL=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','eatizaz-p.jpg','eatizaz-l.jpg'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
