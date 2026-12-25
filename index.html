@@ -1043,7 +1043,7 @@ async function deskInit(){try{DESK=await window.claude?.use?.('desktop')}catch{}
  await DESK.app.dock.setIcon(c.toDataURL('image/png'))}catch{}}
  instUI()}
 let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e;instUI()});addEventListener('appinstalled',()=>{PWA=null;toast('تم التثبيت');instUI()});
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname)){let _swReload=false;const _hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(_swReload||!_hadCtrl)return;_swReload=true;location.reload()});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()});setInterval(()=>r.update(),3600000)}).catch(()=>{})}}catch{}
 async function instUI(){const card=$('#instCard');let st='unavailable';try{st=await DESK?.install?.state()||'unavailable'}catch{}
  if(st==='unavailable'&&PWA)st='available';
  const inApp=!!DESK?.window;D._inst=st;
@@ -1124,7 +1124,7 @@ ACT.bindAll=()=>{D.print.cover.titles=D.print.cover.titles.length===BINDT.length
 ACT.pPv=()=>{const f=$('#pvf');f.hidden=false;f.srcdoc=build(false)};
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch{}})();
 function printGuard(){const com=['cards','kroki','lists','covers','receipt'].includes(PK);if(com&&(!psel||!psel.size)){toast('اختر لجنة واحدة على الأقل قبل الطباعة');return false}if(!D.cfg.school)toast('تنبيه: اسم المدرسة غير مكتمل في الترويسة');return true}
-ACT.pPr=b=>{if(!printGuard())return;const f=$('#pvf');if(f.hidden){f.hidden=false;f.srcdoc=build(false);b.textContent='اطبع الآن';toast('عاين الورقة ثم اضغط «اطبع الآن»');return}f.onload=()=>{const w=f.contentWindow;const go=()=>setTimeout(()=>{try{w.print()}catch{}},150);const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go);f.onload=null}};
+ACT.pPr=b=>{if(!printGuard())return;const f=$('#pvf');if(f.hidden){f.hidden=false;f.srcdoc=build(false);b.textContent='اطبع الآن';toast('عاين الورقة ثم اضغط «اطبع الآن»');return}const w=f.contentWindow;const go=()=>setTimeout(()=>{try{w.focus();w.print()}catch(e){try{print()}catch{}}},150);const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go)};
 const loadPdfLib=()=>window.html2canvas&&window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-libs.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 async function pdfDirect(html,name,land){toast('جاري تجهيز PDF…');await loadPdfLib();
  const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:'+(land?'297mm':'210mm')+';height:297mm;border:0;background:#fff';document.body.appendChild(f);

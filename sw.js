@@ -1,4 +1,4 @@
-const C='sijillat-v13';
+const C='sijillat-v14';
 const LOCAL=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','eatizaz-p.jpg','eatizaz-l.jpg','pdf-libs.js','xlsx.min.js'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>
