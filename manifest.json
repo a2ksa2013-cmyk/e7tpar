@@ -24,7 +24,7 @@
       "purpose": "any maskable"
     }
   ],
-  "orientation": "portrait",
+  "orientation": "any",
   "display_override": [
     "standalone",
     "minimal-ui"

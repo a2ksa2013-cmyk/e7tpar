@@ -1,11 +1,9 @@
-const C='sijillat-v9';
+const C='sijillat-v10';
 const LOCAL=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','eatizaz-p.jpg','eatizaz-l.jpg'];
-const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
- 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
- 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>
  c.addAll(LOCAL).then(()=>Promise.allSettled(LIBS.map(u=>c.add(new Request(u,{mode:'no-cors'})).catch(()=>{}))))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sijillat-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sijillat-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim().then(()=>self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage('sw-updated')))))));
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  const mine=u.origin===location.origin;
