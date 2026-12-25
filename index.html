@@ -39,8 +39,7 @@
  PICTURE: قائمة الأقسام نفسها، ثم شاشات العمل (الكروكي شبكة طاولات حقيقية)
  COLOUR and TYPE: أخضر #2F6F53 للهوية، ولكل قسم لونه (بنفسجي، برتقالي، أحمر، كحلي)؛ Tajawal
  LAYOUT: عمود واحد للجوال، شريط علوي ملوّن، خطوات أفقية، زر رئيسي سفلي */
-/* تعريفات الألوان الموحدة — مصدر واحد لكل الألوان */
-:root{color-scheme:light dark;--g:#14665A!important;--gd:#0A3B33!important;--ac:#14665A!important;--bg:#F3F1E8!important;--card:#FFFDF7!important;--ink:#0A3B33!important;--mut:#4F6B63!important;--ln:#DCCB98!important;--a:${a!important;--navy:#103D38!important;--navy2:#0B5148!important;--hd:#0A3B33!important;--g2:#F4EBD0!important;--lav:#F4EBD0!important;--gold:#C9A24E!important;--sand:#D9B66D!important;--sky:#15977F!important;--stone:#244C43!important;--red:#B94B3D!important;--amb:#C8953E!important;--shadow:0 5px 22px rgba(20,63,54,.08)!important;--shadow-lg:0 14px 36px rgba(20,63,54,.13)!important;
+:root{color-scheme:light dark;
 --g:#00d4b0;--gd:#00a88c;--navy:#0a2f28;--navy2:#0d3d34;
 --ac:#0d8a72;
 --hd:linear-gradient(145deg,#0d5c4d 0%,#0a3d34 40%,#061f1a 100%);
@@ -150,6 +149,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse 80% 50% at 50
 .seg{border-radius:14px!important;overflow:hidden;border:1px solid var(--ln)!important}
 .seg button{transition:all .18s ease!important}
 .seg button.on{background:linear-gradient(135deg,#F5EDD8,#E8D9B0)!important;color:#C4A35A!important}
+:root[data-theme=dark] .seg button.on,:root[data-mode=dark] .seg button.on{
   background:linear-gradient(135deg,#3D3020,#C4A35A)!important;color:#E8C878!important}
 .chip{border-radius:99px!important;transition:all .15s!important}
 .chip.on{background:linear-gradient(135deg,#F5EDD8,#E8D9B0)!important;color:#C4A35A!important;border-color:#E8C878!important}
@@ -416,7 +416,14 @@ h2 .n{background:linear-gradient(135deg,#00b894,#00d4b0)!important;color:#041a16
 
 <style id="official-theme">
 /* ===== هوية مدارس الشملي الرسمية (من الترويسة) ===== */
-
+:root{
+  --g:#00d4b0;--gd:#00a88c;--ac:#00e5c0;
+  --bg:#f0faf7;
+  --card:#ffffff;
+  --ink:#0a2f28;
+  --mut:#4a7a6e;
+  --ln:#c8e6de;
+}
 .top{background:linear-gradient(135deg,#0a2f28 0%,#0d3d34 50%,#061f1a 100%)!important;
   border-bottom:1px solid rgba(0,212,176,.35)!important}
 .top h1{color:#e8f5f1!important;font-weight:800}
@@ -648,7 +655,7 @@ ACT.pasteOk=b=>{const g=D.grades[+b.dataset.v];g.students=$('#pt').value.split('
 
 /* Excel */
 let WB=null;
-const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const XLSX_URL='xlsx.min.js';
 const loadX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=XLSX_URL;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
 async function readX(f){if(!f)return;toast('جاري قراءة الملف…');
@@ -1086,7 +1093,7 @@ tbody tr:nth-child(even) td{background:#f6f8f9}td b{color:#111}
 .ls26 td{height:6.3mm;padding:.6mm 2mm}
 .pf{position:absolute;bottom:5mm;inset-inline:10mm;display:flex;justify-content:space-between;font-size:9.5px;color:#7a8594;border-top:.6px solid #d5dbe1;padding-top:1.2mm}
 @media print{body{background:#fff!important;color:#111827!important}.pg{background:#fff!important;color:#111827!important}td{color:#111827!important}}`;
-function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const cssStr=x=>String(x||'').replace(/[\\"\n]/g,' ');css+=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:9px Tajawal,sans-serif;color:#7a8594}@bottom-right{content:"${cssStr(D.cfg.school)} — ${cssStr(title)}";font:9px Tajawal,sans-serif;color:#7a8594}}`;const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');if(useAr()){body=body.replace(/>([^<]*[0-9][^<]*)</g,(m,t)=>'>'+toAr(t.replace(/A4/g,'\u0001')).replace(/\u0001/g,'A4')+'<');css=css.replace(/counter\(page\)/g,'counter(page, arabic-indic)').replace(/counter\(pages\)/g,'counter(pages, arabic-indic)')}return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(toAr(title))}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>;--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>{const go=()=>setTimeout(()=>print(),150);const imgs=[...document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go)})<\/script>':''}
+function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const cssStr=x=>String(x||'').replace(/[\\"\n]/g,' ');css+=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:9px Tajawal,sans-serif;color:#7a8594}@bottom-right{content:"${cssStr(D.cfg.school)} — ${cssStr(title)}";font:9px Tajawal,sans-serif;color:#7a8594}}`;const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');if(useAr()){body=body.replace(/>([^<]*[0-9][^<]*)</g,(m,t)=>'>'+toAr(t.replace(/A4/g,'\u0001')).replace(/\u0001/g,'A4')+'<');css=css.replace(/counter\(page\)/g,'counter(page, arabic-indic)').replace(/counter\(pages\)/g,'counter(pages, arabic-indic)')}return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(toAr(title))}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>:root{--a:${a};--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>{const go=()=>setTimeout(()=>print(),150);const imgs=[...document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go)})<\/script>':''}
 
 </body></html>`}
 
@@ -1104,8 +1111,8 @@ function printSheet(){
  if(PK==='env')o=`<div class="step"><b>محاضر فارغة إضافية</b>${stepper('ctl.extra',0,10)}</div>`;
  sheet(`<h3>${PT[PK]}</h3><p class="sub">ورقة A4 بترويسة المدرسة</p>${o}
  ${com?`<label style="margin-top:10px">اللجان</label><div class="chips"><button class="chip ${psel.size===D.coms.length?'on':''}" data-act="psAll">الكل</button>${D.coms.map((c,i)=>`<button class="chip ${psel.has(c.id)?'on':''}" data-act="ps" data-v="${c.id}">${i+1}</button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:12px"><button class="btn p" data-act="pPr">طباعة مباشرة</button><button class="btn" data-act="pDl">تنزيل ملف</button><button class="btn" data-act="pPv">معاينة</button><button class="btn" data-act="close">إغلاق</button></div>
- <p class="note">«طباعة مباشرة» تفتح نافذة الطباعة ومنها «حفظ PDF»، و«تنزيل ملف» يحفظ نسخة للطباعة لاحقاً.</p><iframe class="pv" id="pvf" title="معاينة" hidden></iframe>`);
+ <div class="row" style="margin-top:12px"><button class="btn p" data-act="pPr">معاينة ثم طباعة</button><button class="btn" data-act="pDl">تنزيل PDF مباشرة</button><button class="btn" data-act="pPv">معاينة</button><button class="btn" data-act="close">إغلاق</button></div>
+ <p class="note">«تنزيل PDF مباشرة» ينزّل ملف PDF جاهزاً فوراً، و«معاينة ثم طباعة» يعرض الورقة أولاً ثم يطبع.</p><iframe class="pv" id="pvf" title="معاينة" hidden></iframe>`);
 }
 const _render=render;
 render=function(){if($('#mod').classList.contains('on')&&$('#sheet [data-act=wlc]')){_render();welcome();return}if($('#mod').classList.contains('on')&&PK&&$('#pvf')){const pv=!$('#pvf').hidden;printSheet();if(pv)ACT.pPv()}else _render()};
@@ -1115,11 +1122,23 @@ ACT.bindT=b=>{const t=D.print.cover.titles,i=t.indexOf(b.dataset.v);i>-1?t.splic
 ACT.bindAll=()=>{D.print.cover.titles=D.print.cover.titles.length===BINDT.length?[]:[...BINDT];save();printSheet()};
 ACT.pPv=()=>{const f=$('#pvf');f.hidden=false;f.srcdoc=build(false)};
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch{}})();
-function printGuard(){const com=['cards','kroki','lists','covers','receipt'].includes(PK);if(com&&(!psel||!psel.size)){toast('اختر لجنة واحدة على الأقل قبل الطباعة');return false}if(!D.cfg.school&&!confirm('اسم المدرسة غير مكتمل في الترويسة. متابعة الطباعة؟'))return false;return true}
-ACT.pPr=()=>{if(!printGuard())return;const f=$('#pvf');f.hidden=false;f.srcdoc=build(false);f.onload=()=>{const w=f.contentWindow;const go=()=>setTimeout(()=>{try{w.print()}catch{}},150);const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go);f.onload=null}};
-ACT.pDl=async()=>{if(!printGuard())return;const html=build(true),name=PT[PK].replace(/\s+/g,'-')+'.html';
- try{if(DL){await DL.save({filename:name,data:new Blob([html],{type:'text/html'})});toast('تم تنزيل الملف، افتحه للطباعة');return}}catch{toast('لم يكتمل التنزيل');return}
- try{const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('تم تنزيل الملف، افتحه للطباعة')}catch{toast('لم يكتمل التنزيل')}};
+function printGuard(){const com=['cards','kroki','lists','covers','receipt'].includes(PK);if(com&&(!psel||!psel.size)){toast('اختر لجنة واحدة على الأقل قبل الطباعة');return false}if(!D.cfg.school)toast('تنبيه: اسم المدرسة غير مكتمل في الترويسة');return true}
+ACT.pPr=b=>{if(!printGuard())return;const f=$('#pvf');if(f.hidden){f.hidden=false;f.srcdoc=build(false);b.textContent='اطبع الآن';toast('عاين الورقة ثم اضغط «اطبع الآن»');return}f.onload=()=>{const w=f.contentWindow;const go=()=>setTimeout(()=>{try{w.print()}catch{}},150);const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go);f.onload=null}};
+const loadPdfLib=()=>window.html2canvas&&window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-libs.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+async function pdfDirect(html,name,land){toast('جاري تجهيز PDF…');await loadPdfLib();
+ const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:'+(land?'297mm':'210mm')+';height:297mm;border:0;background:#fff';document.body.appendChild(f);
+ try{await new Promise(r=>{f.onload=r;f.srcdoc=html});const w=f.contentWindow;
+  const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));
+  await Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]);
+  const secs=[...w.document.querySelectorAll('.pg')];let blob;
+  if(secs.length&&window.html2canvas&&window.jspdf){const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4',orientation:land?'landscape':'portrait'});
+   for(let i=0;i<secs.length;i++){const cv=await html2canvas(secs[i],{scale:1.6,useCORS:true,logging:false,windowWidth:land?1123:794,backgroundColor:'#ffffff'});
+    if(i)pdf.addPage('a4',land?'landscape':'portrait');pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,land?297:210,land?210:297)}
+   blob=pdf.output('blob')}
+  else throw new Error('no pages');
+  if(DL){await DL.save({filename:name,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  toast('تم تنزيل PDF مباشرة')}finally{f.remove()}}
+ACT.pDl=async()=>{if(!printGuard())return;try{await pdfDirect(build(false),PT[PK].replace(/\s+/g,'-')+'.pdf',PK==='covers'&&D.print.coverBg==='l')}catch{toast('تعذّر تجهيز PDF — تحقق من الاتصال')}};
 const BGF={p:'eatizaz-p.jpg',l:'eatizaz-l.jpg'},BG={};
 function loadBG(k){if(BG[k]||!BGF[k])return;BG[k]=new URL(BGF[k],location.href).href;fetch(BGF[k]).then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})).then(d=>{BG[k]=d}).catch(()=>{})}
 try{if(D?.print?.coverBg&&D.print.coverBg!=='none')loadBG(D.print.coverBg)}catch{}
@@ -1298,8 +1317,8 @@ ACT.lockDist=function(){D.lockDist=!D.lockDist;save();render();toast(D.lockDist?
 var _dist=distribute,bypass=false;
 distribute=function(){if(!bypass&&D.coms.length&&(D.lockDist||D.recs.length||Object.keys(D.obs.asg||{}).length)){confirmBox('إعادة التوزيع ستغيّر أرقام الجلوس واللجان وقد تتعارض مع رصد الغياب والملاحظين السابقين. متابعة؟',function(){bypass=true;try{_dist()}finally{bypass=false}render()});return}_dist()};
 var _cell=ACT.cell;ACT.cell=function(b){if(D.lockDist)return toast('التوزيع مقفول — افتح القفل من المطبوعات أولاً');_cell(b)};
-var _guard=printGuard;printGuard=function(){if(!_guard())return false;var L=issues().filter(function(x){return !/اسم المدرسة/.test(x)});if(L.length&&!confirm('فحص السلامة وجد '+L.length+' ملاحظة:\n'+L.slice(0,8).join('\n')+'\n\nمتابعة الطباعة؟'))return false;return true};
-ACT.packPrint=function(){if(!D.coms.length)return toast('وزّع الطلاب أولاً');var L=issues();if(L.length&&!confirm('فحص السلامة: '+L.length+' ملاحظة. متابعة حزمة الطباعة؟'))return;
+var _guard=printGuard;printGuard=function(){if(!_guard())return false;var L=issues().filter(function(x){return !/اسم المدرسة/.test(x)});if(L.length)toast('تنبيه فحص السلامة: '+L.length+' ملاحظة — راجع «فحص السلامة»');return true};
+ACT.packPrint=function(){if(!D.coms.length)return toast('وزّع الطلاب أولاً');var L=issues();if(L.length)toast('تنبيه فحص السلامة: '+L.length+' ملاحظة');
  var kinds=['lists','kroki','cards','covers','receipt','obs','table','qhand','ansrec'],oldPK=PK,oldSel=psel;psel=new Set(D.coms.map(function(c){return c.id}));var bodies=[];
  kinds.forEach(function(k){PK=k;try{var html=build(false);var mm=html.match(/<body>([\s\S]*)<\/body>/);if(mm&&!/لا توجد بيانات كافية/.test(mm[1]))bodies.push(mm[1])}catch(e){}});
  PK=oldPK;psel=oldSel;
@@ -1307,6 +1326,11 @@ ACT.packPrint=function(){if(!D.coms.length)return toast('وزّع الطلاب �
  f.srcdoc=doc('حزمة الاختبارات كاملة',bodies.join(''),'',0,true);
  var rm=document.createElement('button');rm.textContent='إغلاق الحزمة ✕';rm.className='btn p';rm.style.cssText='position:fixed;top:10px;left:10px;z-index:100';rm.onclick=function(){f.remove();rm.remove()};document.body.appendChild(rm)};
 /* ملاحظون أذكى */
+ACT.packPdf=async function(){if(!D.coms.length)return toast('وزّع الطلاب أولاً');var L=issues();if(L.length)toast('تنبيه فحص السلامة: '+L.length+' ملاحظة');
+ var kinds=['lists','kroki','cards','covers','receipt','obs','table','qhand','ansrec'],oldPK=PK,oldSel=psel;psel=new Set(D.coms.map(function(c){return c.id}));var bodies=[];
+ kinds.forEach(function(k){PK=k;try{var html=build(false);var mm=html.match(/<body>([\s\S]*)<\/body>/);if(mm&&!/لا توجد بيانات كافية/.test(mm[1]))bodies.push(mm[1])}catch(e){}});
+ PK=oldPK;psel=oldSel;
+ try{await pdfDirect(doc('حزمة الاختبارات كاملة',bodies.join(''),'',0,false),'حزمة-الاختبارات-كاملة.pdf',false)}catch(e){toast('تعذّر تجهيز PDF — تحقق من الاتصال')}};
 ACT.obsAuto=function(){var days=obsDays(),T=D.teachers.filter(function(t){return !(D.obsEx||[]).includes(t)});if(!T.length||!days.length||!D.coms.length)return toast('أكمل المعلمين والجدول واللجان أولاً');
  var cnt=Object.fromEntries(T.map(function(t){return[t,0]})),rot=0,short=0;D.obs.asg={};
  days.forEach(function(d){var pi=D.tab.days.indexOf(d),abs=D.obsAbsent[d.date]||[];
@@ -1336,8 +1360,10 @@ ACT.recSave=function(){var c=D.coms[rc.com];if(!c)return;var m=SM(),st=comSt(c,m
 ACT.recEdit=function(b){var r=D.recs.find(function(x){return x.id===b.dataset.v});rc={com:r.com,day:r.date,p:r.p};var m=SM(),bySeat={};comSt(D.coms[r.com]||{cells:[]},m).forEach(function(s){bySeat[s.seat]=s.id});marks={};r.list.forEach(function(x){var id=x.id&&m[x.id]?x.id:bySeat[x.seat];if(id)marks[id]=x.m});closeM();go('rec')};
 /* تقارير غياب */
 ACT.repWA=function(){var t=($('#rtxt')||{}).value||'';if(!t||/لا توجد/.test(t))return toast('لا توجد سجلات');location.href='whatsapp://send?text='+encodeURIComponent(t)};
-ACT.repCSV=function(){var rows=[['التاريخ','اللجنة','الفترة','رقم الجلوس','الاسم','الصف','الحالة']];D.recs.forEach(function(r){r.list.forEach(function(x){rows.push([hj(r.date),cname(r.com),PER[r.p],x.seat,x.name,x.gn,x.m==='a'?'غائب':x.m==='l'?'متأخر':'حاضر'])})});
- saveFile('تقرير-الغياب.csv','\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv;charset=utf-8')};
+ACT.repCSV=async function(){var rows=[['التاريخ','اللجنة','الفترة','رقم الجلوس','الاسم','الصف','الحالة']];D.recs.forEach(function(r){r.list.forEach(function(x){rows.push([hj(r.date),cname(r.com),PER[r.p],x.seat,x.name,x.gn,x.m==='a'?'غائب':x.m==='l'?'متأخر':'حاضر'])})});
+ try{await loadX();var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:14},{wch:12},{wch:12},{wch:34},{wch:16},{wch:10}];
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'تقرير الغياب');wb.Workbook={Views:[{RTL:true}]};
+ if(await saveFile('تقرير-الغياب.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))toast('تم تنزيل Excel مباشرة');else toast('لم يكتمل التنزيل')}catch(e){toast('تعذّر تجهيز Excel — تحقق من الاتصال')}};
 ACT.repPrint=function(){var body=D.recs.map(function(r){var ab=r.list.filter(function(x){return x.m!=='h'});return '<section class="pg">'+hdr('كشف غياب '+cname(r.com),esc(wd(r.date))+' '+esc(hj(r.date))+' — '+PER[r.p])+'<table><tr><th>رقم الجلوس</th><th>الاسم</th><th>الصف</th><th>الحالة</th></tr>'+(ab.map(function(x){return '<tr><td>'+esc(x.seat)+'</td><td class="r">'+esc(x.name)+'</td><td>'+esc(x.gn)+'</td><td>'+(x.m==='a'?'غائب':'متأخر')+'</td></tr>'}).join('')||'<tr><td colspan="4">الجميع حاضرون</td></tr>')+'</table></section>'}).join('');
  if(!body)return toast('لا توجد سجلات');var f=document.createElement('iframe');f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99;background:#fff';document.body.appendChild(f);f.srcdoc=doc('كشوف الغياب',body,'',0,true);
  var rm=document.createElement('button');rm.textContent='إغلاق ✕';rm.className='btn p';rm.style.cssText='position:fixed;top:10px;left:10px;z-index:100';rm.onclick=function(){f.remove();rm.remove()};document.body.appendChild(rm)};
@@ -1350,11 +1376,11 @@ function readiness(){var steps=[['بيانات المدرسة',!!D.cfg.school,'s
  return '<div class="card" id="readyCard"><h2>جاهزية الاختبارات — '+pc+'٪</h2><div class="bar"><i style="width:'+pc+'%;background:var(--g)"></i></div>'+
  steps.map(function(x){return '<div class="step" style="min-height:34px"><span>'+(x[1]?'✓ ':'○ ')+x[0]+'</span>'+(x[1]?'':'<button class="btn" data-act="go" data-v="'+x[2]+'">إكمال</button>')+'</div>'}).join('')+
  (next?'<p class="note">الخطوة التالية: '+next[0]+'</p>':'<p class="note">✓ جاهز للطباعة</p>')+
- '<div class="row" style="margin-top:8px"><button class="btn" data-act="safeCheck">فحص السلامة</button>'+(D.coms.length?'<button class="btn p" data-act="packPrint">طباعة حزمة الاختبارات كاملة</button>':'')+'</div></div>'}
+ '<div class="row" style="margin-top:8px"><button class="btn" data-act="safeCheck">فحص السلامة</button>'+(D.coms.length?'<button class="btn p" data-act="packPrint">طباعة حزمة الاختبارات كاملة</button><button class="btn" data-act="packPdf">تنزيل الحزمة PDF مباشرة</button>':'')+'</div></div>'}
 var _render=render;
 render=function(){_render();try{
  if(cur==='home'&&!$('#readyCard')){var k=$('#kpi');if(k)k.insertAdjacentHTML('afterend',readiness())}
- if(cur==='dist'&&dTab===4&&D.coms.length&&!$('#packBtn')){var db=$('#dBody');db.insertAdjacentHTML('beforeend','<div class="card" id="packBtn"><h2>حزمة الطباعة وقفل التوزيع</h2><div class="row"><button class="btn p" data-act="packPrint">طباعة حزمة الاختبارات كاملة</button><button class="btn" data-act="safeCheck">فحص السلامة</button><button class="btn" data-act="lockDist">'+(D.lockDist?'🔒 التوزيع مقفول — فتح القفل':'قفل نتيجة التوزيع')+'</button></div></div>')}
+ if(cur==='dist'&&dTab===4&&D.coms.length&&!$('#packBtn')){var db=$('#dBody');db.insertAdjacentHTML('beforeend','<div class="card" id="packBtn"><h2>حزمة الطباعة وقفل التوزيع</h2><div class="row"><button class="btn p" data-act="packPrint">طباعة حزمة الاختبارات كاملة</button><button class="btn" data-act="packPdf">تنزيل الحزمة PDF مباشرة</button><button class="btn" data-act="safeCheck">فحص السلامة</button><button class="btn" data-act="lockDist">'+(D.lockDist?'🔒 التوزيع مقفول — فتح القفل':'قفل نتيجة التوزيع')+'</button></div></div>')}
  if(cur==='obs'&&!$('#specCard')){var ob=$('#oBody');var days=obsDays();
   ob.insertAdjacentHTML('beforeend','<div class="card" id="specCard"><h2>تخصصات الملاحظين وغيابهم والاحتياط</h2><p class="sub">يمنع التوزيع التلقائي ملاحظة مادة التخصص والغائب في يومه</p>'+
   D.teachers.map(function(t){return '<div class="row" style="margin-bottom:6px"><b style="flex:1">'+esc(t)+'</b><input list="subs2" data-spec="'+esc(t)+'" value="'+esc(D.tchSpec[t]||'')+'" placeholder="التخصص" style="flex:1"></div>'}).join('')+
@@ -1365,13 +1391,13 @@ render=function(){_render();try{
  if(cur==='rec'){loadDraft();var cc=$('#rcCom'),pp=$('#rcP');
   if(cc&&!cc.dataset.draft){cc.dataset.draft=1;cc.addEventListener('change',function(){setTimeout(function(){marks={};loadDraft();render()},0)})}
   if(pp&&!pp.dataset.draft){pp.dataset.draft=1;pp.addEventListener('change',function(){marks={};loadDraft();render()})}}
- if(cur==='log'&&!$('#repBtns')){var lb=$('#lBody');lb.insertAdjacentHTML('beforeend','<div class="card" id="repBtns"><h2>تقارير الغياب الجاهزة</h2><div class="row"><button class="btn p" data-act="repWA">مشاركة واتساب</button><button class="btn" data-act="repCSV">تنزيل Excel ‏(CSV)</button><button class="btn" data-act="repPrint">طباعة كشف غياب رسمي</button></div></div>');
+ if(cur==='log'&&!$('#repBtns')){var lb=$('#lBody');lb.insertAdjacentHTML('beforeend','<div class="card" id="repBtns"><h2>تقارير الغياب الجاهزة</h2><div class="row"><button class="btn p" data-act="repWA">مشاركة واتساب</button><button class="btn" data-act="repCSV">تنزيل Excel مباشرة</button><button class="btn" data-act="repPrint">طباعة كشف غياب رسمي</button></div></div>');
   var per={};D.recs.forEach(function(r){r.list.forEach(function(x){if(x.m==='a'){var k=x.id||x.name+'|'+x.gn;(per[k]=per[k]||{n:x.name+' ('+x.gn+')',a:0}).a++}})});
   var top=Object.values(per).sort(function(a,b){return b.a-a.a}).slice(0,10),mx=(top[0]||{}).a||1;
   var cards=lb.querySelectorAll('.card');if(cards[2])cards[2].innerHTML='<h2>أكثر '+W().sts+' غيابًا</h2>'+(top.map(function(x){return '<div class="rank"><span class="nm">'+esc(x.n)+'</span><span class="tr"><i style="width:'+(x.a/mx*100)+'%"></i></span><span class="n">'+x.a+'</span></div>'}).join('')||'<p class="empty">لا غياب مسجل</p>')}
  if(cur==='set'){var cards2=document.querySelectorAll('#sBody .card');cards2.forEach(function(c){if(/التخزين المحلي/.test(c.textContent)&&!c.dataset.bkp){c.dataset.bkp=1;
    var vers=window.__versions();
-   c.innerHTML='<h2>التخزين المحلي والنسخة الاحتياطية</h2><p class="sub">البيانات أساساً على هذا الجهاز. تُرفع نسخة احتياطية سحابية تلقائياً للرجوع إليها عند الحاجة فقط، دون استبدال بياناتك تلقائياً، ودون التوقيع والختم.</p>'+
+   document.querySelector('#sBody').appendChild(c);c.innerHTML='<h2>التخزين المحلي والنسخة الاحتياطية</h2><p class="sub">البيانات أساساً على هذا الجهاز. تُرفع نسخة احتياطية سحابية تلقائياً للرجوع إليها عند الحاجة فقط، دون استبدال بياناتك تلقائياً، ودون التوقيع والختم.</p>'+
    '<p class="note">آخر نسخة سحابية: <b>'+esc((D.cloud||{}).lastSync||'لا يوجد')+'</b></p>'+
    '<div class="row"><button class="btn p" data-act="bkpNow">رفع نسخة احتياطية الآن</button><button class="btn" data-act="bkpRestore">استعادة النسخة السحابية</button></div>'+
    '<h3 style="margin-top:14px">نسخ محلية سابقة للرجوع</h3>'+(vers.length?vers.map(function(v,i){return '<div class="step"><span>'+esc(new Date(v.at).toLocaleString('ar-SA'))+'</span><button class="btn" data-act="verRestore" data-v="'+i+'">رجوع</button></div>'}).join(''):'<p class="note">لا نسخ سابقة بعد</p>')}})}
@@ -1409,7 +1435,22 @@ addEventListener('online',function(){window.__bkpPush(false)});setInterval(funct
 
 <style id="platform-golden-identity">
 :root{
- color-scheme:light dark}
+ --g:#C8953E!important;--gd:#A9782D!important;--ac:#B98232!important;
+ --navy:#382619!important;--navy2:#4B3020!important;
+ --hd:linear-gradient(130deg,#E2B65E 0%,#B98232 48%,#54351F 100%)!important;
+ --g2:#F7EBD2!important;
+ --bg:#FBF7EF!important;
+ --card:#FFFEFA!important;
+ --ink:#3D2A1B!important;
+ --mut:#8B745B!important;
+ --ln:#E8D8BC!important;
+ --lav:#F4E8D1!important;
+ --gold:#E2B65E!important;--sand:#D8B46A!important;--sky:#C8953E!important;--stone:#5B3823!important;
+ --red:#B94B3D!important;--amb:#C8953E!important;
+ --shadow:0 5px 22px rgba(75,48,26,.09)!important;
+ --shadow-lg:0 14px 38px rgba(75,48,26,.15)!important;
+ color-scheme:light dark;
+}
 :root[data-theme=light],:root[data-mode=light]{color-scheme:light}
 :root[data-theme=dark],:root[data-mode=dark]{color-scheme:dark}
 body{background:var(--bg)!important;color:var(--ink)!important}
@@ -1450,7 +1491,21 @@ input:focus,select:focus,textarea:focus{border-color:#C8953E!important;box-shado
 
 <style id="school-ui-polish">
 /* هوية مدرسية موحدة: أخضر بترولي + ذهبي هادئ */
-
+:root{
+ --g:#15977F!important;--gd:#0B7565!important;--ac:#117C6C!important;
+ --navy:#103D38!important;--navy2:#0B5148!important;
+ --hd:linear-gradient(125deg,#0B5148 0%,#0D7566 58%,#123F3A 100%)!important;
+ --g2:#E8F4F0!important;
+ --bg:#F4F7F5!important;
+ --card:#FFFFFF!important;
+ --ink:#19332E!important;
+ --mut:#607A72!important;
+ --ln:#DCE8E2!important;
+ --lav:#E6F2ED!important;
+ --gold:#D9B66D!important;--sand:#D9B66D!important;--sky:#15977F!important;--stone:#244C43!important;
+ --shadow:0 5px 22px rgba(20,63,54,.08)!important;
+ --shadow-lg:0 14px 36px rgba(20,63,54,.13)!important;
+}
 .top{min-height:68px;background:linear-gradient(115deg,#0B5148,#0D7566 65%,#16483F)!important;
  border-bottom:3px solid #D9B66D!important;box-shadow:0 5px 18px rgba(8,48,41,.18)!important}
 .top .wrap{min-height:68px;display:flex;align-items:center;gap:10px}
@@ -1479,6 +1534,7 @@ h2 .n{background:linear-gradient(135deg,#D9B66D,#EAD7A8)!important;color:#29463D
 .tabs button.on,.seg button.on,.chip.on{background:linear-gradient(135deg,#E8F4F0,#D6EAE1)!important;
  color:#0B6559!important;border-color:#8BB9AA!important}
 :root[data-theme=dark] .tabs button.on,:root[data-mode=dark] .tabs button.on,
+:root[data-theme=dark] .seg button.on,:root[data-mode=dark] .seg button.on,
 :root[data-theme=dark] .chip.on,:root[data-mode=dark] .chip.on{background:linear-gradient(135deg,#24594D,#147765)!important;color:#F1F8F4!important}
 input:focus,select:focus,textarea:focus{border-color:#15977F!important;box-shadow:0 0 0 3px rgba(21,151,127,.16)!important}
 .sw.on{background:#15977F!important}
@@ -1502,7 +1558,12 @@ body.is-home .top h1{color:#E9CD8B!important}
 .ft .credit.sig .c1{color:#E9CD8B!important}.ft .credit.sig .c2{color:#F6E7BF!important}
 </style>
 <style id="emerald-gold-app">
-
+:root{
+ --bg:#F3F1E8!important;--card:#FFFDF7!important;
+ --ink:#0A3B33!important;--mut:#4F6B63!important;
+ --ln:#DCCB98!important;--g2:#F4EBD0!important;--lav:#F4EBD0!important;
+ --g:#14665A!important;--gd:#0A3B33!important;--ac:#14665A!important;--gold:#C9A24E!important;
+ --hd:#0A3B33!important}
 body{background:var(--bg)!important}
 .top{background:#0A3B33!important;border-bottom:3px solid #C9A24E!important}.top h1{color:#E9CD8B!important}
 body.is-home .top{border-bottom:0!important}
