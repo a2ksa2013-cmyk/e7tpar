@@ -624,6 +624,7 @@ function rDist(){dTab=Math.min(dTab,DT.length-1);
  ${fld('cfg.edu','إدارة التعليم')}${fld('cfg.principal','مدير المدرسة')}${fld('cfg.deputy','وكيل المدرسة')}</div></div>`;
  if(dTab===1)h=`<div class="card"><h2><span class="n">2</span>الصفوف و${w.sts}</h2><p class="sub">لكل صف بداية أرقام جلوس مستقلة (1001، 2001، 3001…)</p>
  <div class="row" style="margin-bottom:12px"><label class="btn p" style="margin:0;color:#fff">${icon(IC.xls).replace('<svg','<svg width="20" height="20"')}رفع الأسماء Excel أو PDF أو صورة<input type="file" id="xf" accept=".xlsx,.xls,.csv,.pdf,image/*" multiple hidden></label><button class="btn" data-act="tpl">⤓ نموذج ملف Excel</button><button class="btn" data-act="addG">+ صف جديد</button></div>
+ <div class="row" style="margin-bottom:12px"><button class="btn" data-act="gPr">🖨 طباعة الأسماء</button><button class="btn" data-act="gPv">👁 معاينة</button><button class="btn" data-act="gXl">⤓ تنزيل Excel</button><button class="btn" data-act="gPdf">⤓ تنزيل PDF</button></div>
  <p class="note" style="margin:-4px 0 12px">ارفع Excel أو PDF أو صورة كشف (ويمكن اختيار عدة صور)؛ تُستخرج الأسماء والصف والفصل تلقائيًا وتظهر معاينة للمراجعة قبل الاستيراد. ويُقبل أيضًا كشف نور كما هو.</p>
  ${D.grades.map((g,gi)=>`<div class="gr" style="--gc:${gcol(gi)}"><div class="row"><div><label>اسم الصف</label><input data-k="grades.${gi}.name" value="${esc(g.name)}"></div><div style="flex:0 1 130px"><label>أول رقم جلوس</label><input type="number" data-k="grades.${gi}.seat0" value="${esc(g.seat0)}"></div></div>
  <div class="row" style="margin-top:8px;justify-content:space-between"><span><span class="cnt">${g.students.length}</span> ${w.st2} · ${new Set(g.students.map(s=>s.cls).filter(Boolean)).size} فصول</span><span class="row"><button class="btn" data-act="pasteG" data-v="${gi}">لصق أسماء</button><button class="btn d" data-act="delG" data-v="${gi}">حذف</button></span></div></div>`).join('')||'<p class="empty">ارفع Excel أو PDF أو صورة، أو أضف صفًا</p>'}
@@ -809,6 +810,24 @@ ACT.nmOk=b=>{
  D.grades.forEach((g,i)=>{if(touched.has(g.id))g.seat0=(i+1)*1000+1});
  D.coms=[];save();closeM();render();toast('تم استيراد '+L.length+' اسمًا');
 };
+
+
+/* طباعة وتنزيل أسماء الصفوف والطلاب مباشرة */
+function gradesDoc(){const w=W();let body='';
+ D.grades.forEach(g=>{const st=g.students;for(let i=0;i<Math.max(1,Math.ceil(st.length/30));i++){const part=st.slice(i*30,i*30+30);
+  body+=`<section class="pg">${hdr('كشف أسماء '+w.sts+' — '+g.name)}<div class="box"><div>الصف<b>${esc(g.name)}</b></div><div>العدد<b>${st.length}</b></div><div>الفصول<b>${new Set(st.map(x=>x.cls).filter(Boolean)).size}</b></div></div><table><thead><tr><th style="width:10%">م</th><th>اسم ${w.st}</th><th style="width:18%">الفصل</th><th style="width:20%">رقم الجلوس</th></tr></thead><tbody>${part.map((x,j)=>`<tr><td>${i*30+j+1}</td><td class="r"><b>${esc(x.name)}</b></td><td>${esc(x.cls||'—')}</td><td>${(+g.seat0||0)+i*30+j}</td></tr>`).join('')||'<tr><td colspan="4">لا توجد أسماء في هذا الصف</td></tr>'}</tbody></table>${sig()}</section>`}});
+ return doc('كشف أسماء الصفوف و'+w.sts,body)}
+const gGuard=()=>{if(!D.grades.some(g=>g.students.length)){toast('لا توجد أسماء بعد — ارفع الأسماء أولاً');return false}return true};
+ACT.gPr=()=>{if(!gGuard())return;const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.appendChild(f);f.onload=()=>{const w=f.contentWindow;const go=()=>setTimeout(()=>{try{w.focus();w.print()}catch(e){try{print()}catch{}}setTimeout(()=>f.remove(),60000)},150);const imgs=[...w.document.images].filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r}));Promise.race([Promise.all([w.document.fonts?w.document.fonts.ready:Promise.resolve(),...imgs]),new Promise(r=>setTimeout(r,3500))]).then(go)};f.srcdoc=gradesDoc()};
+ACT.gPv=()=>{if(!gGuard())return;sheet(`<h3>معاينة أسماء الصفوف والطلاب</h3><p class="sub">الصفحة القابلة للطباعة بحجم أكبر</p><div class="row"><button class="btn p" data-act="gPr">🖨 طباعة</button><button class="btn" data-act="gPdf">تنزيل PDF</button><button class="btn" data-act="close">إغلاق</button></div><iframe class="pv" id="gpvf" title="معاينة طباعة الأسماء" style="flex:1;height:auto;min-height:0"></iframe>`);const sh=$('#sheet'),md=$('#mod');md.style.padding='0';sh.style.cssText='width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column';$('#gpvf').srcdoc=gradesDoc()};
+ACT.gPdf=async()=>{if(!gGuard())return;try{await pdfDirect(gradesDoc(),'أسماء-الصفوف-والطلاب.pdf',false)}catch{toast('تعذّر تجهيز PDF — تحقق من الاتصال')}};
+ACT.gXl=async()=>{if(!gGuard())return;toast('جاري تجهيز Excel…');try{await loadX()}catch{return toast('تعذّر تحميل مكتبة Excel')}
+ const w=W(),wb=XLSX.utils.book_new();
+ D.grades.forEach(g=>{const rows=[['م','اسم '+w.st,'الصف','الفصل','رقم الجلوس'],...g.students.map((x,i)=>[i+1,x.name,g.name,x.cls||'',(+g.seat0||0)+i])];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:6},{wch:36},{wch:16},{wch:10},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws,(g.name||'صف').slice(0,31))});
+ wb.Workbook={Views:[{RTL:true}]};
+ if(await saveFile('أسماء-الصفوف-والطلاب.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))toast('تم تنزيل Excel مباشرة');else toast('لم يكتمل التنزيل')};
 
 ACT.tpl=async()=>{toast('جاري تجهيز النموذج…');try{await loadX()}catch{return toast('تعذّر تحميل مكتبة Excel')}
  const G=ST(),w=W(),ex=['عبدالله محمد العتيبي','فيصل خالد الحربي','سعود ناصر القحطاني'],exf=['نورة محمد العتيبي','سارة خالد الحربي','ريم ناصر القحطاني'],E=D.cfg.stu==='f'?exf:ex;
@@ -1063,7 +1082,7 @@ ACT.install=async()=>{if(PWA&&!DESK?.install){PWA.prompt();try{await PWA.userCho
 
 /* ===== النوافذ ===== */
 function sheet(h){$('#sheet').innerHTML=h;$('#mod').classList.add('on')}
-const closeM=()=>$('#mod').classList.remove('on');
+const closeM=()=>{$('#mod').classList.remove('on');const sh=$('#sheet');if(sh){sh.style.cssText=''}const md=$('#mod');if(md)md.style.padding=''};
 ACT.close=closeM;$('#mod').addEventListener('click',e=>{if(e.target.id==='mod')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 function confirmBox(t,fn){sheet(`<h3>${esc(t)}</h3><p class="sub">لا يمكن التراجع.</p><div class="row"><button class="btn d" data-act="cfOk">نعم</button><button class="btn" data-act="close">إلغاء</button></div>`);ACT.cfOk=()=>{closeM();fn()}}
@@ -1626,5 +1645,16 @@ img,svg,video{max-width:100%}
 @media (max-width:480px){.wrap{padding:0 10px}table{font-size:13px}}
 </style>
 
+<style id="opt-selected-readable">
+/* تظليل الاختيار المحدد: مقارب للون التطبيق حتى توضح الكلمات */
+.opt.on{background:#EFE0B8!important;border-color:#C9A24E!important;color:#0A3B33!important}
+.opt.on b{color:#0A3B33!important}.opt.on small{color:#43584F!important}
+:root[data-mode=dark] .opt.on{background:#2A5A4E!important;border-color:#C9A24E!important;color:#F1F8F4!important}
+:root[data-mode=dark] .opt.on b{color:#FFF3D0!important}
+:root[data-mode=dark] .opt.on small{color:#D3E6DC!important}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .opt.on{background:#2A5A4E!important;border-color:#C9A24E!important;color:#F1F8F4!important}
+:root:not([data-mode=light]) .opt.on b{color:#FFF3D0!important}
+:root:not([data-mode=light]) .opt.on small{color:#D3E6DC!important}}
+</style>
 </body>
 </html>
